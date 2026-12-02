@@ -77,6 +77,21 @@ describe("codeblock parser tests (#9047)", function() {
 	it("takes the first word of the info string as the language", function() {
 		var tree = parse("```  js  extra words\ncontent\n```");
 		expect(tree[0].attributes.language.value).toBe("js");
+		["toml meta", "memetic-wikitext"].forEach(function(info) {
+			var node = parse("```" + info + "\ncontent\n```")[0];
+			expect(node.attributes.language.value).toBe(info.split(" ")[0]);
+			expect(node.attributes.code.value).toBe("content");
+		});
+	});
+
+	it("accepts MIME types as code block languages", function() {
+		["application/javascript","image/svg+xml","text/vnd.tiddlywiki"].forEach(function(language) {
+			var tree = parse("```" + language + "\ncontent\n```");
+			expect(tree.length).toBe(1);
+			expect(tree[0].type).toBe("codeblock");
+			expect(tree[0].attributes.language.value).toBe(language);
+			expect(tree[0].attributes.code.value).toBe("content");
+		});
 	});
 
 	it("holds a shorter fence inside a longer one", function() {
