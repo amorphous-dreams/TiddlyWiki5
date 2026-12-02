@@ -1,0 +1,10 @@
+change-category: filters
+change-type: improvement
+description: Backlinks and backtransclusions include shadow sources and optionally system sources
+release: 5.5.0
+tags: $:/tags/ChangeNote
+title: $:/changenotes/5.5.0/back-indexer-shadows
+type: text/vnd.tiddlywiki
+
+* [[backlinks|backlinks Operator]] and [[backtranscludes|backtranscludes Operator]] now include references from [[shadow tiddlers|ShadowTiddlers]]. Ordinary overrides replace their shadow's references; deleting an override restores the shadow's references. Plugin unpacking refreshes the indexes after registration, changes or removal.
+* Set `$:/config/BackIndexer/IncludeSystemTitles` to `yes` to include [[system tiddlers|SystemTiddlers]] as sources in both operators. The default continues to exclude system sources, as in [[the system-source fix|$:/changenotes/5.5.0/#9917]]. Changing or deleting the configuration tiddler refreshes both indexes on the next lookup.

@@ -94,21 +94,7 @@ describe("Back-indexer system source tests (#9916)", function() {
 	});
 
 	describe("Adversarial probes", function() {
-		it("should never index a shadow tiddler as a source, even when revealed by deleting its override", function() {
-			// Goes red when a refactor of BackSubIndexer.update() checks the tiddler instead of
-			// the exists flag:
-			//	if(updateDescriptor["new"].tiddler) { ... } // broken: goes red here
-			//	if(updateDescriptor["new"].exists) { ... } // correct: stays green
-			// After deleteTiddler() on an override, boot.js fills new.tiddler via getTiddler(),
-			// which falls back to the revealed shadow, while new.exists stays false because
-			// only the real store counts. The broken variant indexes the shadow's links and
-			// the final expect fails with "TestOutgoing,ShadowSource".
-			// The first expect also goes red if _init() ever starts scanning shadows; the
-			// middle expect pins that a real override IS indexed, so this probe cannot be
-			// satisfied by indexing nothing at all.
-			// Browser console: override a plugin shadow with text [[HelloThere]], check it appears in
-			// $tw.wiki.filterTiddlers("[[HelloThere]backlinks[]]"), then $tw.wiki.deleteTiddler(title);
-			// the title disappears from the filter result even though the shadow still renders.
+		it("should index a shadow source and restore it after deleting its override", function() {
 			var wiki = setupWiki();
 			wiki.addTiddler({
 				title: "$:/plugins/test/shadow-plugin",
@@ -120,15 +106,15 @@ describe("Back-indexer system source tests (#9916)", function() {
 			wiki.readPluginInfo();
 			wiki.registerPluginTiddlers("plugin");
 			wiki.unpackPluginTiddlers();
-			// The initial scan sees only real tiddlers, not the shadow
-			expect(wiki.filterTiddlers("TestIncoming +[backlinks[]]").join(",")).toBe("TestOutgoing");
+			// The initial scan includes the effective shadow source
+			expect(wiki.filterTiddlers("TestIncoming +[backlinks[]]").sort().join(",")).toBe("ShadowSource,TestOutgoing");
 			wiki.addTiddler({
 				title: "ShadowSource",
 				text: "An overriding link to [[TestIncoming]]"});
-			expect(wiki.filterTiddlers("TestIncoming +[backlinks[]]").join(",")).toBe("TestOutgoing,ShadowSource");
-			// Deleting the override reveals the shadow; it must not enter the index
+			expect(wiki.filterTiddlers("TestIncoming +[backlinks[]]").sort().join(",")).toBe("ShadowSource,TestOutgoing");
+			// Deleting the override reveals the indexed shadow again
 			wiki.deleteTiddler("ShadowSource");
-			expect(wiki.filterTiddlers("TestIncoming +[backlinks[]]").join(",")).toBe("TestOutgoing");
+			expect(wiki.filterTiddlers("TestIncoming +[backlinks[]]").sort().join(",")).toBe("ShadowSource,TestOutgoing");
 		});
 
 		it("should handle hostile titles like __proto__ as source and target", function() {

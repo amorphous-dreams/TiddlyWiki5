@@ -24,6 +24,13 @@ BackIndexer.prototype.rebuild = function() {
 };
 
 BackIndexer.prototype.update = function(updateDescriptor) {
+	var tiddler = updateDescriptor.new.tiddler || updateDescriptor.old.tiddler;
+	// Changing the source policy invalidates both lazy indexes, including when
+	// deleting an override reveals a configuration shadow.
+	if(tiddler.fields.title === "$:/config/BackIndexer/IncludeSystemTitles") {
+		this.rebuild();
+		return;
+	}
 	$tw.utils.each(this.subIndexers,function(subIndexer) {
 		subIndexer.update(updateDescriptor);
 	});
@@ -51,7 +58,9 @@ BackSubIndexer.prototype.init = function() {
 BackSubIndexer.prototype._init = function() {
 	this.index = Object.create(null);
 	var self = this;
-	this.wiki.forEachTiddler(function(sourceTitle,tiddler) {
+	// Visit every effective source once: real tiddlers replace their shadows.
+	// unpackPluginTiddlers() already calls rebuild() after plugin changes.
+	this.wiki.eachTiddlerPlusShadows(function(tiddler,sourceTitle) {
 		var newTargets = self._getTarget(tiddler);
 		$tw.utils.each(newTargets, function(target) {
 			if(!self.index[target]) {
@@ -70,6 +79,10 @@ BackSubIndexer.prototype.rebuild = function() {
 * Get things that is being referenced in the text, e.g. tiddler names in the link syntax.
 */
 BackSubIndexer.prototype._getTarget = function(tiddler) {
+	if(!tiddler || (this.wiki.isSystemTiddler(tiddler.fields.title) &&
+			this.wiki.getTiddlerText("$:/config/BackIndexer/IncludeSystemTitles","no") !== "yes")) {
+		return [];
+	}
 	if(this.wiki.isBinaryTiddler(tiddler.fields.text)) {
 		return [];
 	}
@@ -88,13 +101,10 @@ BackSubIndexer.prototype.update = function(updateDescriptor) {
 	var newTargets = [],
 		oldTargets = [],
 		self = this;
-	// System tiddlers are never indexed as sources, matching the _init() scan
-	if(updateDescriptor.old.exists && !this.wiki.isSystemTiddler(updateDescriptor.old.tiddler.fields.title)) {
-		oldTargets = this._getTarget(updateDescriptor.old.tiddler);
-	}
-	if(updateDescriptor.new.exists && !this.wiki.isSystemTiddler(updateDescriptor.new.tiddler.fields.title)) {
-		newTargets = this._getTarget(updateDescriptor.new.tiddler);
-	}
+	// The descriptor's tiddler includes an effective shadow, even when exists
+	// (which describes only the real store) is false.
+	oldTargets = this._getTarget(updateDescriptor.old.tiddler);
+	newTargets = this._getTarget(updateDescriptor.new.tiddler);
 
 	$tw.utils.each(oldTargets,function(target) {
 		if(self.index[target]) {

@@ -545,7 +545,11 @@ exports.getTiddlerBacklinks = function(targetTitle) {
 
 	if(!backlinks) {
 		backlinks = [];
-		this.forEachTiddler(function(title,tiddler) {
+		var includeSystem = this.getTiddlerText("$:/config/BackIndexer/IncludeSystemTitles","no") === "yes";
+		this.eachTiddlerPlusShadows(function(tiddler,title) {
+			if(!includeSystem && self.isSystemTiddler(title)) {
+				return;
+			}
 			var links = self.getTiddlerLinks(title);
 			if(links.indexOf(targetTitle) !== -1) {
 				backlinks.push(title);
