@@ -38,8 +38,11 @@ TagIndexer.prototype.update = function(updateDescriptor) {
 	var newFields = updateDescriptor.new.tiddler && updateDescriptor.new.tiddler.fields,
 		oldFields = updateDescriptor.old.tiddler && updateDescriptor.old.tiddler.fields;
 	// Edits to any other field keep the index valid, which avoids a rebuild on every keystroke
-	// A tiddler that starts or stops overriding its shadow moves between the subindexers with every field the same
-	var changed = updateDescriptor.old.exists !== updateDescriptor.new.exists || INDEXED_FIELDS.some(function(field) {
+	// A tagged tiddler that starts or stops overriding its shadow moves between the subindexers with every field the same
+	var isTagged = function(fields) {
+		return !!(fields && fields.tags && fields.tags.length > 0);
+	};
+	var changed = (updateDescriptor.old.exists !== updateDescriptor.new.exists && (isTagged(oldFields) || isTagged(newFields))) || INDEXED_FIELDS.some(function(field) {
 		var newValue = newFields && newFields[field],
 			oldValue = oldFields && oldFields[field];
 		if($tw.utils.isArray(newValue) || $tw.utils.isArray(oldValue)) {
