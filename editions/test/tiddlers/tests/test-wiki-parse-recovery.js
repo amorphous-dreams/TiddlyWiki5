@@ -360,6 +360,13 @@ describe("WikiParser unclosed inline delimiters stop short of the source end", f
 			expect(result.diagnostics[0].code).toBe(testCase.code);
 			expect(result.diagnostics[0].severity).toBe("warning");
 		});
+
+		// The run around the open tag parses the macro call, then rewinds to the opener and reaches the call a second time
+		it("parses a macro call after an unclosed " + testCase.name + " delimiter around an open html tag", function() {
+			var wiki = new $tw.Wiki(),
+				html = wiki.renderText("text/html","text/vnd.tiddlywiki","\\procedure hello() Hello\n" + testCase.open + "<div>\n\n<<hello>>\n");
+			expect(html).toBe("<p>" + testCase.open + "&lt;div&gt;</p><p>Hello</p>");
+		});
 	});
 
 	it("still renders a well formed bold span with no diagnostic", function() {

@@ -332,6 +332,16 @@ WikiParser.prototype.addDiagnostic = function(diagnostic) {
 	return this.diagnostics[this.diagnostics.length - 1];
 };
 
+/*
+Move back to an earlier position after a speculative parse. A block rule spends its match when it parses, so each block rule that moved past the position seeks its match afresh
+*/
+WikiParser.prototype.rewind = function(pos) {
+	this.pos = pos;
+	$tw.utils.each(this.blockRules,function(ruleInfo) {
+		ruleInfo.matchIndex = ruleInfo.rule.findNextMatch(pos);
+	});
+};
+
 // Ask whether a closer arrives at all
 WikiParser.prototype.hasCloser = function(closerRegExp) {
 	closerRegExp.lastIndex = this.pos;

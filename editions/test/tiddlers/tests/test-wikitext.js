@@ -79,11 +79,11 @@ describe("WikiText tests", function() {
 		function render(text) {
 			return wiki.renderText("text/html","text/vnd.tiddlywiki",text);
 		}
-		// The formatting extends to the end of the text, which isn't parsed a second time after the table
-		expect(render("\\procedure hello() Hello\n|''a|b|\n<div>\n\n<<hello>>\n\n</div>")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n<div><p>Hello</p></div></strong></td></tr></tbody></table>');
+		// This fork ends an emphasis run at its closer or at the end of its block, so the opener renders as text and the blocks after the table parse once
+		expect(render("\\procedure hello() Hello\n|''a|b|\n<div>\n\n<<hello>>\n\n</div>")).toBe('<table><tbody><tr class="evenRow"><td>\'\'a</td><td>b</td></tr></tbody></table><div><p>Hello</p></div>');
 		expect(render("|<span>a|b|\n\n//italic//")).toBe('<table><tbody><tr class="evenRow"><td><span>a|b|\n\n<em>italic</em></span></td></tr></tbody></table>');
-		// The space in "x y" doesn't align the cell, because it isn't followed by a closing bar
-		expect(render("|''a|b|\n\nx y")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n\nx y</strong></td></tr></tbody></table>');
+		// This fork ends an emphasis run at its closer or at the end of its block, so "x y" stays a paragraph of its own
+		expect(render("|''a|b|\n\nx y")).toBe('<table><tbody><tr class="evenRow"><td>\'\'a</td><td>b</td></tr></tbody></table><p>x y</p>');
 		// The formatting is closed in the next row, so both lines are one row, and the table continues after it
 		expect(render("|''a|b|\n|c''|d|\n|e|f|\n\ntext")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n|c</strong></td><td>d</td></tr><tr class="oddRow"><td>e</td><td>f</td></tr></tbody></table><p>text</p>');
 		expect(render("|''a|b|\n|c''|d|")).toBe('<table><tbody><tr class="evenRow"><td><strong>a|b|\n|c</strong></td><td>d</td></tr></tbody></table>');

@@ -37,7 +37,7 @@ exports.parse = function() {
 	var bodyStart = this.parser.pos;
 	var ex = this.parser.parseInlineRunTerminatedExtended(reEnd,{eatTerminator: true});
 	if(!ex.match || /^\r?\n/.test(ex.match[0])) {
-		this.parser.pos = bodyStart;
+		this.parser.rewind(bodyStart);
 		this.parser.addDiagnostic({
 			from: delimiterStart,
 			to: bodyStart,
