@@ -369,6 +369,15 @@ describe("WikiParser unclosed inline delimiters stop short of the source end", f
 		});
 	});
 
+	// Upstream's table spec in test-wikitext.js carries these two sources with the emphasis run to the end of the text
+	it("ends an unclosed bold run in a table cell at the end of its block", function() {
+		var wiki = new $tw.Wiki();
+		expect(wiki.renderText("text/html","text/vnd.tiddlywiki","\\procedure hello() Hello\n|''a|b|\n<div>\n\n<<hello>>\n\n</div>"))
+			.toBe("<table><tbody><tr class=\"evenRow\"><td>''a</td><td>b</td></tr></tbody></table><div><p>Hello</p></div>");
+		expect(wiki.renderText("text/html","text/vnd.tiddlywiki","|''a|b|\n\nx y"))
+			.toBe("<table><tbody><tr class=\"evenRow\"><td>''a</td><td>b</td></tr></tbody></table><p>x y</p>");
+	});
+
 	it("still renders a well formed bold span with no diagnostic", function() {
 		var wiki = new $tw.Wiki(),
 			result = wiki.parseText("text/vnd.tiddlywiki","a ''bold'' word",{parseAsInline: true}),
