@@ -6,7 +6,7 @@ tags: [[$:/tags/wiki-test-spec]]
 title: Output
 type: text/markdown
 
-inline text follows <<now "<b>YYYY</b>">> ...the end
+inline text follows <<now "<b>2026</b>">> ...the end
 
 testing <<makedatauri 'hi' 'test/plain'>>
 +
